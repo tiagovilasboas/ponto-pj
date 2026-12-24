@@ -19,3 +19,11 @@ if ! grep -qE "$commit_regex" "$1"; then
 fi
 
 echo "✅ Commit message format is valid!" 
+
+# Remove AI-agent attribution lines from the commit message.
+agents='noreply@anthropic\.com|noreply@openai\.com|copilot@github\.com|[0-9]+\+copilot@users\.noreply\.github\.com'
+banner='([^[:alnum:]]+)?generated with \[?(claude code|codex|copilot)\]?(\(https?://[^)]*\))?'
+if grep -viE "^[[:space:]]*(co-authored-by:.*<($agents)>|$banner)[[:space:]]*$" "$1" > "$1.clean"; then
+    cat "$1.clean" > "$1"
+fi
+rm -f "$1.clean"
